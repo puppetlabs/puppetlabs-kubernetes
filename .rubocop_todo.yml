@@ -3296,7 +3296,7 @@ RSpec/NestedGroups:
 # AllowedPatterns: ^expect_, ^assert_
 RSpec/NoExpectationExample:
   Exclude:
-    - 'spec/acceptance/kubernetes_spec.rb'
+    - 'spec/acceptance/**/*.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).

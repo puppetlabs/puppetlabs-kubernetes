@@ -1165,4 +1165,71 @@ describe 'kubernetes::packages', type: :class do
       )
     }
   end
+
+  shared_context 'archive installs with checksums' do
+    let(:facts) do
+      {
+        osfamily: 'Debian',
+        kernel: 'Linux',
+        os: {
+          family: 'Debian',
+          name: 'Debian',
+          release: {
+            full: '12'
+          }
+        }
+      }
+    end
+    let(:pre_condition) do
+      '
+       include apt
+       include kubernetes
+       exec { \'kubernetes-systemd-reload\': }
+       service { \'etcd\': }
+       service { \'containerd\': }
+       '
+    end
+    let(:base_params) do
+      {
+        'container_runtime' => 'cri_containerd',
+        'kubernetes_package_version' => '1.28.15-1.1',
+        'containerd_version' => '2.3.8',
+        'containerd_install_method' => 'archive',
+        'containerd_archive' => 'containerd-2.3.8-linux-amd64.tar.gz',
+        'containerd_source' => 'https://github.com/containerd/containerd/releases/download/v2.3.8/containerd-2.3.8-linux-amd64.tar.gz',
+        'containerd_archive_checksum' => '71ff9e76ddf3091f3e8a19dac67a13ebdaa2c3c6d1202b582d30321208fe6597',
+        'runc_source' => 'https://github.com/opencontainers/runc/releases/download/v1.5.3/runc.amd64',
+        'runc_source_checksum' => '50dcc0b257d724fe07f3852c2dda52340223f038227c7572644eec870741223e',
+        'controller' => true,
+        'manage_etcd' => true,
+        'etcd_install_method' => 'wget',
+        'etcd_version' => '3.5.21',
+        'etcd_archive' => 'etcd-v3.5.21-linux-amd64.tar.gz',
+        'etcd_source' => 'https://github.com/etcd-io/etcd/releases/download/v3.5.21/etcd-v3.5.21-linux-amd64.tar.gz',
+        'etcd_archive_checksum' => 'adddda4b06718e68671ffabff2f8cee48488ba61ad82900e639d108f2148501c',
+        'tmp_directory' => '/var/tmp/puppetlabs-kubernetes',
+        'create_repos' => true,
+      }
+    end
+  end
+
+  shared_examples 'cleanup value applied to all archives' do |cleanup|
+    it { is_expected.to contain_archive('/usr/bin/runc').with(cleanup: cleanup) }
+    it { is_expected.to contain_archive('containerd-2.3.8-linux-amd64.tar.gz').with(cleanup: cleanup) }
+    it { is_expected.to contain_archive('etcd-v3.5.21-linux-amd64.tar.gz').with(cleanup: cleanup) }
+  end
+
+  context 'with all three archives rendered and default archive_cleanup' do
+    include_context 'archive installs with checksums'
+    let(:params) { base_params }
+
+    it_behaves_like 'cleanup value applied to all archives', false
+  end
+
+  context 'with archive_cleanup => true' do
+    include_context 'archive installs with checksums'
+    let(:params) { base_params.merge('archive_cleanup' => true) }
+
+    it_behaves_like 'cleanup value applied to all archives', true
+  end
 end
