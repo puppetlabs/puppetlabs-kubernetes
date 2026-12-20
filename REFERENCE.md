@@ -3617,6 +3617,7 @@ The following parameters are available in the `kubernetes::packages` class:
 * [`pin_packages`](#-kubernetes--packages--pin_packages)
 * [`package_pin_priority`](#-kubernetes--packages--package_pin_priority)
 * [`archive_checksum_type`](#-kubernetes--packages--archive_checksum_type)
+* [`archive_cleanup`](#-kubernetes--packages--archive_cleanup)
 * [`tmp_directory`](#-kubernetes--packages--tmp_directory)
 * [`http_proxy`](#-kubernetes--packages--http_proxy)
 * [`https_proxy`](#-kubernetes--packages--https_proxy)
@@ -3954,6 +3955,15 @@ Data type: `String`
 Defaults to 'sha256'
 
 Default value: `'sha256'`
+
+##### <a name="-kubernetes--packages--archive_cleanup"></a>`archive_cleanup`
+
+Data type: `Boolean`
+
+Whether downloaded archives should be deleted after extracting.
+Cleaning files will save some space, but might lead to frequent corrective changes (service restarts)
+
+Default value: `false`
 
 ##### <a name="-kubernetes--packages--tmp_directory"></a>`tmp_directory`
 
